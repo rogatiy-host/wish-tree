@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Дерево талисманов</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="fx"></canvas>
+ <!-- PORTAL / INTRO -->
+ <div class="portal" id="portal">
+  <div class="portalInner">
+    <div class="portalSigil" aria-hidden="true"></div>
+    <div class="portalTitle">Роща талисманов</div>
+    <div class="portalText">
+      Здесь живут пожелания. Открой талисман — и получишь послание.
+    </div>
+
+    <div class="portalBtns">
+      <button class="btn" id="enterBtn">Войти в рощу</button>
+      <button class="btn ghost" id="toggleSoundBtn">Звук: выкл</button>
+    </div>
+
+    <div class="portalNote">
+      Оставленные пожелания появляются после одобрения владельцем.
+    </div>
+  </div>
+ </div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="sigil" aria-hidden="true"></div>
+      <div class="brandText">
+        <div class="title">Дерево пожеланий</div>
+        <div class="subtitle">Нажми на талисман — и откроется послание</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn ghost" id="openListBtn" title="Посмотреть все пожелания">Все пожелания</button>
+      <button class="btn" id="openCreateBtn" title="Оставить пожелание">Оставить пожелание</button>
+      <button class="btn ghost" id="openAdminBtn" title="Модерация (для владельца)">Админ</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="treeWrap" aria-label="Дерево талисманов">
+      <div class="moonGlow" aria-hidden="true"></div>
+      <div class="tree" id="tree">
+        <div class="treeShadow" aria-hidden="true"></div>
+        <div class="trunk" aria-hidden="true"></div>
+        <div class="crown" aria-hidden="true"></div>
+
+        <!-- ветки/ветви (рисуем линиями в SVG) -->
+        <svg class="branches" id="branches" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+        <!-- Здесь JS расставит 20 талисманов -->
+        <div class="talismans" id="talismans"></div>
+
+        <div class="hint">
+          <span class="spark"></span>
+          <span>Талисманов на дереве: <b id="treeCount">0</b>/20</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="credit">
+        сайт создан <span class="userTag">@sinsintheheart</span> · посвящён создателям СП
+      </div>
+    </footer>
+  </main>
+
+  <!-- MODAL: wish view -->
+  <div class="modal" id="wishModal" aria-hidden="true">
+    <div class="modalBackdrop" data-close="true"></div>
+    <div class="modalCard">
+      <div class="modalTop">
+        <div class="modalTitle">Талисман</div>
+        <button class="iconBtn" data-close="true" aria-label="Закрыть">✕</button>
+      </div> 
+      
+     <div class="talismanBig" aria-hidden="true">
+         <div class="scroll" id="scroll">
+          <div class="roll left"></div>
+            <div class="roll right"></div>
+            <div class="sheet">
+            <div class="scrollGlyph" id="scrollGlyph"></div>
+            <div class="scrollShine"></div>
+            </div>
+          </div>
+        </div>
+
+      <div class="wishText">
+        <div class="row"><span class="k">Актёру/ам:</span> <span class="v" id="w_actor"></span></div>
+        <div class="row"><span class="k">Пожелание:</span> <span class="v" id="w_text"></span></div>
+        <div class="row"><span class="k">От:</span> <span class="v" id="w_from"></span></div>
+        <div class="row small"><span class="k">Дата:</span> <span class="v" id="w_date"></span></div>
+      </div>
+
+      <div class="modalBottom">
+        <button class="btn ghost" id="nextRandomBtn">Открыть случайный</button>
+        <button class="btn" data-close="true">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: list -->
+  <div class="modal" id="listModal" aria-hidden="true">
+    <div class="modalBackdrop" data-close="true"></div>
+    <div class="modalCard wide">
+      <div class="modalTop">
+        <div class="modalTitle">Все пожелания</div>
+        <button class="iconBtn" data-close="true" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="listControls">
+        <input class="input" id="searchInput" placeholder="Поиск по кому/тексту/от..." />
+        <select class="select" id="sortSelect">
+          <option value="new">Сначала новые</option>
+          <option value="old">Сначала старые</option>
+        </select>
+      </div>
+
+      <div class="list" id="wishList"></div>
+
+      <div class="modalBottom">
+        <button class="btn ghost" id="refreshBtn">Обновить</button>
+        <button class="btn" data-close="true">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: create -->
+  <div class="modal" id="createModal" aria-hidden="true">
+    <div class="modalBackdrop" data-close="true"></div>
+    <div class="modalCard">
+      <div class="modalTop">
+        <div class="modalTitle">Оставить пожелание</div>
+        <button class="iconBtn" data-close="true" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="form">
+        <label class="label">Актёру/ам</label>
+        <input class="input" id="inActor" placeholder="Кому адресовано?" maxlength="120" />
+
+        <label class="label">Пожелание</label>
+        <textarea class="textarea" id="inText" placeholder="Текст пожелания..." maxlength="500"></textarea>
+
+        <label class="label">От</label>
+        <input class="input" id="inFrom" placeholder="Твоё имя/ник" maxlength="120" />
+
+        <div class="note">
+          Сначала пожелание попадёт <b>на модерацию владельцу</b>. После одобрения появится на дереве/в списке.
+        </div>
+
+        <button class="btn" id="sendWishBtn">Отправить на проверку</button>
+        <div class="status" id="sendStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: admin -->
+  <div class="modal" id="adminModal" aria-hidden="true">
+    <div class="modalBackdrop" data-close="true"></div>
+    <div class="modalCard wide">
+      <div class="modalTop">
+        <div class="modalTitle">Админ · модерация</div>
+        <button class="iconBtn" data-close="true" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="adminBar">
+        <input class="input" id="adminToken" placeholder="Вставь ADMIN_TOKEN (x-admin-token)" />
+        <button class="btn ghost" id="loadPendingBtn">Загрузить pending</button>
+      </div>
+
+      <div class="pending" id="pendingList"></div>
+
+      <div class="modalBottom">
+        <button class="btn" data-close="true">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
